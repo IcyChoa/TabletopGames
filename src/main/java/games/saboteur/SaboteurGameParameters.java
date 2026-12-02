@@ -7,7 +7,7 @@ import games.saboteur.components.PathCard;
 import utilities.Pair;
 
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -34,9 +34,12 @@ public class SaboteurGameParameters extends TunableParameters<SaboteurGameParame
     /** When true, the match ends after the first round (for RL episodes). Default false preserves standard 3-round play. */
     public boolean singleRoundEpisode = false;
 
-    //map combination of specific cards to number of cards in that deck
-    public Map<Pair<PathCard.PathCardType, boolean[]>, Integer> pathCardDeck = new HashMap<>();
-    public Map<Pair<ActionCard.ActionCardType, ActionCard.ToolCardType[]>, Integer> toolCards = new HashMap<>();
+    //map combination of specific cards to number of cards in that deck.
+    // Insertion-ordered: _setup builds the draw deck by walking these maps before shuffling it, and the
+    // keys hash by object identity (arrays, enums), so a HashMap order - and with it the deal for a
+    // given seed - would change between processes and even between two games in one process.
+    public Map<Pair<PathCard.PathCardType, boolean[]>, Integer> pathCardDeck = new LinkedHashMap<>();
+    public Map<Pair<ActionCard.ActionCardType, ActionCard.ToolCardType[]>, Integer> toolCards = new LinkedHashMap<>();
 
 
     //All RolesCards in a deck depending on number of players
@@ -130,10 +133,10 @@ public class SaboteurGameParameters extends TunableParameters<SaboteurGameParame
         sgp.minersForPlayerCount = minersForPlayerCount.clone();
         sgp.goldSupply = goldSupply.clone();
         sgp.cardsPerPlayer = cardsPerPlayer.clone();
-        sgp.pathCardDeck = new HashMap<>();
+        sgp.pathCardDeck = new LinkedHashMap<>();
         for (Map.Entry<Pair<PathCard.PathCardType, boolean[]>, Integer> entry : pathCardDeck.entrySet())
             sgp.pathCardDeck.put(new Pair<>(entry.getKey().a, entry.getKey().b.clone()), entry.getValue());
-        sgp.toolCards = new HashMap<>();
+        sgp.toolCards = new LinkedHashMap<>();
         for (Map.Entry<Pair<ActionCard.ActionCardType, ActionCard.ToolCardType[]>, Integer> entry : toolCards.entrySet())
             sgp.toolCards.put(new Pair<>(entry.getKey().a, entry.getKey().b.clone()), entry.getValue());
         sgp.singleRoundEpisode = singleRoundEpisode;
